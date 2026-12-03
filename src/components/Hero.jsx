@@ -1,15 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef } from 'react'
+import { useState } from 'react'
 import Button from './Button'
-import { TiLocationArrow } from 'react-icons/ti'
+import { TiLocationArrow } from 'react-icons'
 import { gsap } from "gsap";
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
+
 const Hero = () => {
 
-    const [currentMiniVid, setCurrentMiniVid] = useState(1)
+    const [currentMiniVid, setCurrentMiniVid] = React.useState(1)
+    const [hasClickedMiniVid, setHasClickedMiniVid] = React.useState(false)
+    const [isMiniVidLoading, setIsMiniVidLoading] = React.useState(true)
+    const [loadedVideoCount, setLoadedVideoCount] = React.useState(0)
     const [backgroundVideo, setBackgroundVideo] = useState(1)
 
     const totalMiniVids = 3
@@ -18,6 +23,10 @@ const Hero = () => {
     const previewVidRef = useRef(null)
     const transitionRef = useRef(null)
     const animationRef = useRef(null)
+
+    const hasClicked = hasClickedMiniVid
+    const currentIndex = currentMiniVid
+    const nextVdRef = nextVidRef
 
     useEffect(() => () => animationRef.current?.cancel(), [])
 
@@ -29,6 +38,7 @@ const Hero = () => {
     }
 
     const handleBackgroundLoad = (event) => {
+        handleVideoLoad()
         if (transitionRef.current?.index !== backgroundVideo) return
         const video = event.currentTarget
         const playbackTime = nextVidRef.current.currentTime
@@ -40,6 +50,8 @@ const Hero = () => {
     }
 
     const handleTransitionLoad = (event) => {
+        handleVideoLoad()
+
         const transition = transitionRef.current
         if (!transition || animationRef.current) return
         const video = event.currentTarget
@@ -60,6 +72,13 @@ const Hero = () => {
         animation.onfinish = () => setBackgroundVideo(transition.index)
     }
 
+    const handleVideoLoad = () => {
+        if (isMiniVidLoading && loadedVideoCount + 1 >= 3) {
+            setIsMiniVidLoading(false)
+        }
+        setLoadedVideoCount((prev) => prev + 1)
+    }
+
     const upcomingVideoSrc = (currentMiniVid % totalMiniVids) + 1
     
     const handleMiniVidClick = () => {
@@ -69,9 +88,39 @@ const Hero = () => {
             rect: previewVidRef.current.parentElement.getBoundingClientRect(),
             playbackTime: previewVidRef.current.currentTime,
         }
+        setHasClickedMiniVid(true)
         setCurrentMiniVid(upcomingVideoSrc);
         
     }
+
+   useGSAP(
+    () => {
+      // The existing native transition owns the video while it is expanding.
+      if (transitionRef.current) return
+      if (hasClicked) {
+        gsap.set("#next-video", { visibility: "visible" });
+        gsap.to("#next-video", {
+          transformOrigin: "center center",
+          scale: 1,
+          width: "100%",
+          height: "100%",
+          duration: 1,
+          ease: "power1.inOut",
+          onStart: () => nextVdRef.current.play(),
+        });
+        gsap.from("#current-video", {
+          transformOrigin: "center center",
+          scale: 0,
+          duration: 1.5,
+          ease: "power1.inOut",
+        });
+      }
+    },
+    {
+      dependencies: [currentIndex],
+      revertOnUpdate: true,
+    }
+  );
 
   useGSAP(() => {
     gsap.set("#video-frame", {
@@ -96,14 +145,14 @@ const Hero = () => {
 
   return (
     <div className = "relative h-dvh w-screen overflow-x-hidden">
-        <div id="video-frame" className = "relative z-10 h-dvh w-screen overflow-hidden rounded-lg bg-blue-75">
+        <div id="video-frame" className = "relative z-10 h-dvh w-screen overflow-hidden rounded-lg-bg-blue-75">
 
         <div>
             <div className = "mask-clip-path absolute-center absolute z-50 size-64 cursor-pointer overflow-hidden rounded-lg">
 
             <div onClick={handleMiniVidClick} className = "origin-center scale-50 opacity-0 transition-all duration-500 ease-in hover:scale-100 hover:opacity-100">
 
-                <video ref = {previewVidRef} src = {getVideoSrc(upcomingVideoSrc)} autoPlay loop muted playsInline id = "preview-video" className = "size-64 origin-center scale-150 object-cover object-center"/>
+                <video ref = {previewVidRef} src = {getVideoSrc(upcomingVideoSrc)} autoPlay loop muted playsInline id = "current-video" className = "size-64 origin-center scale-150 object-cover object-center" onLoadedData = {handleVideoLoad}/>
                 
             </div>
 
