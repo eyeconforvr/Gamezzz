@@ -1,14 +1,15 @@
-import React, { useEffect, useRef } from 'react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from './Button'
 import { TiLocationArrow } from 'react-icons/ti'
+import { gsap } from "gsap";
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+
+gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const Hero = () => {
 
-    const [currentMiniVid, setCurrentMiniVid] = React.useState(1)
-    const [hasClickedMiniVid, setHasClickedMiniVid] = React.useState(false)
-    const [isMiniVidLoading, setIsMiniVidLoading] = React.useState(true)
-    const [loadedVideoCount, setLoadedVideoCount] = React.useState(0)
+    const [currentMiniVid, setCurrentMiniVid] = useState(1)
     const [backgroundVideo, setBackgroundVideo] = useState(1)
 
     const totalMiniVids = 3
@@ -28,7 +29,6 @@ const Hero = () => {
     }
 
     const handleBackgroundLoad = (event) => {
-        handleVideoLoad()
         if (transitionRef.current?.index !== backgroundVideo) return
         const video = event.currentTarget
         const playbackTime = nextVidRef.current.currentTime
@@ -40,8 +40,6 @@ const Hero = () => {
     }
 
     const handleTransitionLoad = (event) => {
-        handleVideoLoad()
-
         const transition = transitionRef.current
         if (!transition || animationRef.current) return
         const video = event.currentTarget
@@ -62,10 +60,6 @@ const Hero = () => {
         animation.onfinish = () => setBackgroundVideo(transition.index)
     }
 
-    const handleVideoLoad = () => {
-        setLoadedVideoCount((prev) => prev + 1)
-    }
-
     const upcomingVideoSrc = (currentMiniVid % totalMiniVids) + 1
     
     const handleMiniVidClick = () => {
@@ -75,23 +69,41 @@ const Hero = () => {
             rect: previewVidRef.current.parentElement.getBoundingClientRect(),
             playbackTime: previewVidRef.current.currentTime,
         }
-        setHasClickedMiniVid(true)
         setCurrentMiniVid(upcomingVideoSrc);
         
     }
+
+  useGSAP(() => {
+    gsap.set("#video-frame", {
+      clipPath: "polygon(14% 0, 72% 0, 88% 90%, 0 95%)",
+      borderRadius: "0% 0% 40% 10%",
+    });
+    gsap.from("#video-frame", {
+      clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+      borderRadius: "0% 0% 0% 0%",
+      ease: "power1.inOut",
+      scrollTrigger: {
+        trigger: "#video-frame",
+        start: "center center",
+        end: "bottom center",
+        scrub: true,
+      },
+    });
+  });
+
 
     const getVideoSrc = (index) => { return `/videos/hero-${index}.mp4` }
 
   return (
     <div className = "relative h-dvh w-screen overflow-x-hidden">
-        <div id="video-frame" className = "relative z-10 h-dvh w-screen overflow-hidden rounded-lg-bg-blue-75">
+        <div id="video-frame" className = "relative z-10 h-dvh w-screen overflow-hidden rounded-lg bg-blue-75">
 
         <div>
             <div className = "mask-clip-path absolute-center absolute z-50 size-64 cursor-pointer overflow-hidden rounded-lg">
 
             <div onClick={handleMiniVidClick} className = "origin-center scale-50 opacity-0 transition-all duration-500 ease-in hover:scale-100 hover:opacity-100">
 
-                <video ref = {previewVidRef} src = {getVideoSrc(upcomingVideoSrc)} autoPlay loop muted playsInline id = "current-video" className = "size-64 origin-center scale-150 object-cover object-center" onLoadedData = {handleVideoLoad}/>
+                <video ref = {previewVidRef} src = {getVideoSrc(upcomingVideoSrc)} autoPlay loop muted playsInline id = "preview-video" className = "size-64 origin-center scale-150 object-cover object-center"/>
                 
             </div>
 
