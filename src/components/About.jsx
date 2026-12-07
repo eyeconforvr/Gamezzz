@@ -22,7 +22,7 @@ function About() {
         }
       })
 
-      clipAnimation.to(".mask-clip-path", {
+      clipAnimation.to("#clip .mask-clip-path", {
       width: "100vw",
       height: "100vh",
       borderRadius: "0"
@@ -33,11 +33,11 @@ function About() {
   return (
     <div id= "about" className = "min-h-screen w-screen">
         <div className = "relative mb-8 mt-36 flex flex-col items-center justify-center gap-5"> 
-            <h2 className = "font-general teext-sm uppercase md:text-[-10px]">
+            <h2 className = "font-general teext-sm uppercase md:text-[-10px]" style={{ fontSize: '0.875rem' }}>
               Welcome to Legion
             </h2>
 
-            <AnimatedTitle title = "Disc<b>o</b>ver the world's <br/> l<b>a</b>rgest shared adventure" containerClass={"mt-5 !text-black text-center"}/>
+            <AnimatedTitle title = "Disc<b>o</b>ver the world's <br /> l<b>a</b>rgest shared adventure" containerClass={"mt-5 !text-black text-center"}/>
 
             <div className = "about-subtext">
               <p>
@@ -49,9 +49,9 @@ function About() {
             </div>
         </div>
 
-        <div className = "h-dvh w-screen" id ="clip">
+        <div className = "h-dvh w-screen" id ="clip" style={{ position: 'relative' }}>
           <div className = "mask-clip-path about-image">
-            <img src = "../public/img/about.webp" alt = "Background" className = "absolute left-0 top-0 size-full object-cover" />
+            <img src = "/img/about.webp" alt = "Background" className = "absolute left-0 top-0 size-full object-cover" />
           </div>
         </div>
     </div>
