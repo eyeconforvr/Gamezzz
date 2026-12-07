@@ -3,6 +3,7 @@ import Hero from './components/Hero'
 import About from './components/About'
 import NavBar from './components/NavBar'
 import Features from './components/Features'
+import Story from './components/Story'
 
 const App = () => {
   return (
@@ -14,6 +15,8 @@ const App = () => {
       <About/>
 
       <Features/>
+
+      <Story/>
     </main>
   )
 }
